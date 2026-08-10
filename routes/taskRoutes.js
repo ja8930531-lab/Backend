@@ -2,6 +2,11 @@ const express = require("express");
 
 const router = express.Router();
 
+
+// ========================================
+// CONTROLLERS
+// ========================================
+
 const {
   createTask,
   getAllTasks,
@@ -11,15 +16,79 @@ const {
 } = require("../controllers/taskController");
 
 
-router.post("/tasks", createTask);
+// ========================================
+// VALIDATION
+// ========================================
 
-router.get("/tasks", getAllTasks);
+const handleValidationErrors = require("../middleware/handleValidationErrors");
 
-router.get("/tasks/:id", getSingleTask);
+const {
+  validateCreateTask,
+  validateUpdateTask,
+  validateTaskId,
+  validateCompletedQuery,
+} = require("../validators/taskValidators");
 
-router.put("/tasks/:id", updateTask);
 
-router.delete("/tasks/:id", deleteTask);
+// ========================================
+// CREATE TASK
+// ========================================
+
+router.post(
+  "/tasks",
+  validateCreateTask,
+  handleValidationErrors,
+  createTask
+);
+
+
+// ========================================
+// GET ALL TASKS
+// ========================================
+
+router.get(
+  "/tasks",
+  validateCompletedQuery,
+  handleValidationErrors,
+  getAllTasks
+);
+
+
+// ========================================
+// GET SINGLE TASK
+// ========================================
+
+router.get(
+  "/tasks/:id",
+  validateTaskId,
+  handleValidationErrors,
+  getSingleTask
+);
+
+
+// ========================================
+// UPDATE TASK
+// ========================================
+
+router.put(
+  "/tasks/:id",
+  validateTaskId,
+  validateUpdateTask,
+  handleValidationErrors,
+  updateTask
+);
+
+
+// ========================================
+// DELETE TASK
+// ========================================
+
+router.delete(
+  "/tasks/:id",
+  validateTaskId,
+  handleValidationErrors,
+  deleteTask
+);
 
 
 module.exports = router;

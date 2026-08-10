@@ -28,7 +28,13 @@ const createTask = async (req, res) => {
 
 const getAllTasks = async (req, res) => {
   try {
-    const tasks = await Task.find();
+    const filter = {};
+
+    if (req.query.completed !== undefined) {
+      filter.completed = req.query.completed === "true";
+    }
+
+    const tasks = await Task.find(filter);
 
     res.status(200).json(tasks);
   } catch (error) {
