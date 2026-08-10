@@ -9,15 +9,31 @@ dns.setServers(["1.1.1.1", "8.8.8.8"]);
 const mongoose = require("mongoose");
 
 const taskRoutes = require("./routes/taskRoutes");
+const authRoutes = require("./routes/authRoutes")
 
-const server = express();
+const app = express();
 
-server.use(express.json());
+// ========================================
+// MIDDLEWARE
+// ========================================
+
+app.use(express.json());
 
 const PORT = process.env.PORT || 3222;
 const MONGO_URI = process.env.MONGO_URI;
 
-server.use(taskRoutes);
+
+// ========================================
+// ROUTES
+// ========================================
+
+app.use(taskRoutes);
+app.use(authRoutes);
+
+
+// ========================================
+// DATABASE CONNECTION
+// ========================================
 
 mongoose
   .connect(MONGO_URI)
@@ -29,6 +45,6 @@ mongoose
     console.log(error.message);
   });
 
-server.listen(PORT, "localhost", () => {
+app.listen(PORT, "localhost", () => {
   console.log(`Server is running on port http://localhost:${PORT}`);
 });
