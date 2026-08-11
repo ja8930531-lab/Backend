@@ -24,10 +24,11 @@ const {
 
 
 // ========================================
-// VALIDATION MIDDLEWARE
+// MIDDLEWARE
 // ========================================
 
 const handleValidationErrors = require("../middleware/handleValidationErrors");
+const authenticate = require("../middleware/authenticate");
 
 
 // ========================================
@@ -51,6 +52,43 @@ router.post(
   validateSignin,
   handleValidationErrors,
   signin
+);
+
+
+// ========================================
+// GET CURRENT USER
+// ========================================
+
+router.get(
+  "/auth/me",
+  authenticate,
+  async (req, res) => {
+    try {
+      const User = require("../models/User");
+
+      const user = await User.findById(req.user.userId)
+        .select("-password");
+
+      if (!user) {
+        return res.status(401).json({
+          message: "User no longer exists",
+        });
+      }
+
+      res.status(200).json({
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+        },
+      });
+
+    } catch (error) {
+      res.status(401).json({
+        message: "Unable to authenticate user",
+      });
+    }
+  }
 );
 
 

@@ -21,6 +21,7 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 3222;
 const MONGO_URI = process.env.MONGO_URI;
+process.env.JWT_SECRET
 
 
 // ========================================

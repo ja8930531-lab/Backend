@@ -1,4 +1,5 @@
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
 
@@ -58,30 +59,48 @@ const signin = async (req, res) => {
     // Find user by email
     const user = await User.findOne({ email });
 
-    // Generic error if email doesn't exist
+    // Generic authentication error
     if (!user) {
       return res.status(400).json({
         message: "Invalid email or password",
       });
     }
 
-    // Compare submitted password with stored hash
+    // Compare password
     const passwordMatch = await bcrypt.compare(
       password,
       user.password
     );
 
-    // Generic error if password is incorrect
     if (!passwordMatch) {
       return res.status(400).json({
         message: "Invalid email or password",
       });
     }
 
-    // Successful sign in
-    // Never return the password
+    // ========================================
+    // CREATE JWT
+    // ========================================
+
+    const token = jwt.sign(
+      {
+        userId: user._id,
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: process.env.JWT_EXPIRES_IN,
+      }
+    );
+
+    // ========================================
+    // SUCCESS RESPONSE
+    // ========================================
+
     res.status(200).json({
       message: "Sign in successful",
+
+      token,
+
       user: {
         id: user._id,
         name: user.name,
