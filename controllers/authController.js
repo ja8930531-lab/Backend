@@ -29,17 +29,16 @@ const signup = async (req, res) => {
       password: hashedPassword,
     });
 
-    // Remove password before sending response
-    const userResponse = {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-    };
-
+    // Never return the password
     res.status(201).json({
       message: "User registered successfully",
-      user: userResponse,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -59,35 +58,37 @@ const signin = async (req, res) => {
     // Find user by email
     const user = await User.findOne({ email });
 
+    // Generic error if email doesn't exist
     if (!user) {
-      return res.status(404).json({
-        message: "User not found",
+      return res.status(400).json({
+        message: "Invalid email or password",
       });
     }
 
-    // Compare password with stored hash
+    // Compare submitted password with stored hash
     const passwordMatch = await bcrypt.compare(
       password,
       user.password
     );
 
+    // Generic error if password is incorrect
     if (!passwordMatch) {
       return res.status(400).json({
-        message: "Invalid credentials",
+        message: "Invalid email or password",
       });
     }
 
-    // Don't return password
-    const userResponse = {
-      id: user._id,
-      name: user.name,
-      email: user.email,
-    };
-
+    // Successful sign in
+    // Never return the password
     res.status(200).json({
       message: "Sign in successful",
-      user: userResponse,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
