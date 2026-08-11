@@ -10,6 +10,8 @@ const router = express.Router();
 const {
   signup,
   signin,
+  getMe,
+  logout,
 } = require("../controllers/authController");
 
 
@@ -62,33 +64,17 @@ router.post(
 router.get(
   "/auth/me",
   authenticate,
-  async (req, res) => {
-    try {
-      const User = require("../models/User");
+  getMe
+);
 
-      const user = await User.findById(req.user.userId)
-        .select("-password");
 
-      if (!user) {
-        return res.status(401).json({
-          message: "User no longer exists",
-        });
-      }
+// ========================================
+// LOGOUT
+// ========================================
 
-      res.status(200).json({
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-        },
-      });
-
-    } catch (error) {
-      res.status(401).json({
-        message: "Unable to authenticate user",
-      });
-    }
-  }
+router.post(
+  "/auth/logout",
+  logout
 );
 
 

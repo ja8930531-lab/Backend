@@ -2,25 +2,15 @@ const jwt = require("jsonwebtoken");
 
 const authenticate = (req, res, next) => {
   try {
-    const authHeader = req.headers.authorization;
+    // Get token from cookies
+    const token = req.cookies.token;
 
-    // Check if Authorization header exists
-    if (!authHeader) {
+    // Check if token exists
+    if (!token) {
       return res.status(401).json({
-        message: "Authorization header is required",
+        message: "Authentication required",
       });
     }
-
-    // Check Bearer format
-    const parts = authHeader.split(" ");
-
-    if (parts.length !== 2 || parts[0] !== "Bearer") {
-      return res.status(401).json({
-        message: "Authorization header must use Bearer token",
-      });
-    }
-
-    const token = parts[1];
 
     // Verify token
     const decoded = jwt.verify(
@@ -28,7 +18,7 @@ const authenticate = (req, res, next) => {
       process.env.JWT_SECRET
     );
 
-    // Attach decoded payload to request
+    // Attach decoded token payload to request
     req.user = decoded;
 
     next();

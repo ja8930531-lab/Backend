@@ -48,10 +48,6 @@ const signup = async (req, res) => {
 };
 
 
-// ========================================
-// SIGN IN
-// ========================================
-
 const signin = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -59,7 +55,7 @@ const signin = async (req, res) => {
     // Find user by email
     const user = await User.findOne({ email });
 
-    // Generic authentication error
+    // Generic error if user doesn't exist
     if (!user) {
       return res.status(400).json({
         message: "Invalid email or password",
@@ -72,6 +68,7 @@ const signin = async (req, res) => {
       user.password
     );
 
+    // Generic error if password doesn't match
     if (!passwordMatch) {
       return res.status(400).json({
         message: "Invalid email or password",
@@ -93,14 +90,19 @@ const signin = async (req, res) => {
     );
 
     // ========================================
+    // SET JWT AS HTTPONLY COOKIE
+    // ========================================
+
+    res.cookie("token", token, {
+      httpOnly: true,
+    });
+
+    // ========================================
     // SUCCESS RESPONSE
     // ========================================
 
     res.status(200).json({
       message: "Sign in successful",
-
-      token,
-
       user: {
         id: user._id,
         name: user.name,
@@ -116,7 +118,43 @@ const signin = async (req, res) => {
 };
 
 
+const getMe = async (req, res) => {
+  try {
+    const user = await User.findById(req.user.userId)
+      .select("-password");
+
+    if (!user) {
+      return res.status(401).json({
+        message: "User no longer exists",
+      });
+    }
+
+    res.status(200).json({
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+      },
+    });
+
+  } catch (error) {
+    res.status(401).json({
+      message: "Unable to authenticate user",
+    });
+  }
+};
+
+const logout = (req, res) => {
+  res.clearCookie("token");
+
+  res.status(200).json({
+    message: "Logged out successfully",
+  });
+};
+
 module.exports = {
   signup,
   signin,
+  getMe,
+  logout,
 };
