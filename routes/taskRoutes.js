@@ -31,11 +31,19 @@ const {
 
 
 // ========================================
+// AUTHENTICATION
+// ========================================
+
+const authenticate = require("../middleware/authenticate");
+
+
+// ========================================
 // CREATE TASK
 // ========================================
 
 router.post(
   "/tasks",
+  authenticate,
   validateCreateTask,
   handleValidationErrors,
   createTask
@@ -48,6 +56,7 @@ router.post(
 
 router.get(
   "/tasks",
+  authenticate,
   validateCompletedQuery,
   handleValidationErrors,
   getAllTasks
@@ -60,6 +69,7 @@ router.get(
 
 router.get(
   "/tasks/:id",
+  authenticate,
   validateTaskId,
   handleValidationErrors,
   getSingleTask
@@ -72,6 +82,7 @@ router.get(
 
 router.put(
   "/tasks/:id",
+  authenticate,
   validateTaskId,
   validateUpdateTask,
   handleValidationErrors,
@@ -85,6 +96,7 @@ router.put(
 
 router.delete(
   "/tasks/:id",
+  authenticate,
   validateTaskId,
   handleValidationErrors,
   deleteTask

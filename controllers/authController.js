@@ -48,6 +48,10 @@ const signup = async (req, res) => {
 };
 
 
+// ========================================
+// SIGN IN
+// ========================================
+
 const signin = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -95,6 +99,9 @@ const signin = async (req, res) => {
 
     res.cookie("token", token, {
       httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+      path: "/",
     });
 
     // ========================================
@@ -117,6 +124,10 @@ const signin = async (req, res) => {
   }
 };
 
+
+// ========================================
+// GET CURRENT USER
+// ========================================
 
 const getMe = async (req, res) => {
   try {
@@ -144,13 +155,24 @@ const getMe = async (req, res) => {
   }
 };
 
+
+// ========================================
+// LOGOUT
+// ========================================
+
 const logout = (req, res) => {
-  res.clearCookie("token");
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    path: "/",
+  });
 
   res.status(200).json({
     message: "Logged out successfully",
   });
 };
+
 
 module.exports = {
   signup,

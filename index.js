@@ -1,13 +1,13 @@
 require("dotenv").config();
 
 const express = require("express");
+const cors = require("cors");
 
 // Force Node to use Cloudflare and Google public DNS
 const dns = require("dns");
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 const mongoose = require("mongoose");
-
 const cookieParser = require("cookie-parser");
 
 const taskRoutes = require("./routes/taskRoutes");
@@ -15,17 +15,28 @@ const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
+
 // ========================================
 // MIDDLEWARE
 // ========================================
+
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
 
 
+// ========================================
+// SERVER CONFIGURATION
+// ========================================
+
 const PORT = process.env.PORT || 3222;
 const MONGO_URI = process.env.MONGO_URI;
-process.env.JWT_SECRET
 
 
 // ========================================
@@ -50,10 +61,13 @@ mongoose
     console.log(error.message);
   });
 
-  //====================================
-  // SERVER
-  //====================================
-  
+
+// ========================================
+// SERVER
+// ========================================
+
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server is running on port http://localhost:${PORT}`);
+  console.log(
+    `Server is running on http://localhost:${PORT}`
+  );
 });

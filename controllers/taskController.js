@@ -1,11 +1,13 @@
 const Task = require("../models/Task");
 
 
+// ========================================
 // CREATE TASK
+// ========================================
 
 const createTask = async (req, res) => {
   try {
-    const { title } = req.body;
+    const { title, description, completed, dueDate } = req.body;
 
     if (!title) {
       return res.status(400).json({
@@ -13,9 +15,18 @@ const createTask = async (req, res) => {
       });
     }
 
-    const task = await Task.create(req.body);
+    const task = await Task.create({
+      title,
+      description,
+      completed,
+      dueDate,
+
+      // Get the logged-in user's ID from JWT
+      user: req.user.userId,
+    });
 
     res.status(201).json(task);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -24,19 +35,28 @@ const createTask = async (req, res) => {
 };
 
 
+// ========================================
 // GET ALL TASKS
+// ========================================
 
 const getAllTasks = async (req, res) => {
   try {
-    const filter = {};
+    const filter = {
+      // Only get tasks belonging to logged-in user
+      user: req.user.userId,
+    };
 
+    // Optional completed filter
     if (req.query.completed !== undefined) {
       filter.completed = req.query.completed === "true";
     }
 
-    const tasks = await Task.find(filter);
+    const tasks = await Task.find(filter).sort({
+      createdAt: -1,
+    });
 
     res.status(200).json(tasks);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -45,11 +65,16 @@ const getAllTasks = async (req, res) => {
 };
 
 
+// ========================================
 // GET SINGLE TASK
+// ========================================
 
 const getSingleTask = async (req, res) => {
   try {
-    const task = await Task.findById(req.params.id);
+    const task = await Task.findOne({
+      _id: req.params.id,
+      user: req.user.userId,
+    });
 
     if (!task) {
       return res.status(404).json({
@@ -58,6 +83,7 @@ const getSingleTask = async (req, res) => {
     }
 
     res.status(200).json(task);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -66,13 +92,27 @@ const getSingleTask = async (req, res) => {
 };
 
 
+// ========================================
 // UPDATE TASK
+// ========================================
 
 const updateTask = async (req, res) => {
   try {
-    const updatedTask = await Task.findByIdAndUpdate(
-      req.params.id,
-      req.body,
+    const { title, description, completed, dueDate } = req.body;
+
+    const updatedTask = await Task.findOneAndUpdate(
+      {
+        _id: req.params.id,
+
+        // User can only update their own task
+        user: req.user.userId,
+      },
+      {
+        title,
+        description,
+        completed,
+        dueDate,
+      },
       {
         new: true,
         runValidators: true,
@@ -86,6 +126,7 @@ const updateTask = async (req, res) => {
     }
 
     res.status(200).json(updatedTask);
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -94,11 +135,18 @@ const updateTask = async (req, res) => {
 };
 
 
+// ========================================
 // DELETE TASK
+// ========================================
 
 const deleteTask = async (req, res) => {
   try {
-    const deletedTask = await Task.findByIdAndDelete(req.params.id);
+    const deletedTask = await Task.findOneAndDelete({
+      _id: req.params.id,
+
+      // User can only delete their own task
+      user: req.user.userId,
+    });
 
     if (!deletedTask) {
       return res.status(404).json({
@@ -109,6 +157,7 @@ const deleteTask = async (req, res) => {
     res.status(200).json({
       message: "Task deleted successfully",
     });
+
   } catch (error) {
     res.status(400).json({
       message: error.message,
@@ -117,4 +166,10 @@ const deleteTask = async (req, res) => {
 };
 
 
-module.exports = { createTask, getAllTasks, getSingleTask, updateTask, deleteTask,};
+module.exports = {
+  createTask,
+  getAllTasks,
+  getSingleTask,
+  updateTask,
+  deleteTask,
+};
